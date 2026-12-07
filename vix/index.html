@@ -16,6 +16,7 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/mona.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/hero.webp" as="image">
+<link rel="modulepreload" href="app.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -34,20 +35,19 @@
 <main>
 <section class="create" id="create">
   <div class="live" id="live">
-    <img id="shot" src="assets/maroon.jpg" alt="Your product, as customers will see it">
-    <div class="who"><b>Afrique Clothing</b></div>
-    <div class="seen"><p id="seen"></p><p id="seentags"></p></div>
-    <div class="think" id="think" role="status"></div>
+    <canvas id="poster" role="img" aria-label="Your poster"></canvas>
+    <input class="shop" id="shop" maxlength="26" value="Afrique Clothing" aria-label="Your shop name" spellcheck="false" autocomplete="off">
+    <button class="flip" id="flip" type="button" hidden></button>
   </div>
   <div class="work">
     <h2 data-t="h">One photo. One sentence.</h2>
-    <div class="pics"><div id="ths"></div><label class="add"><span data-t="add">Add your photo</span><input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label></div>
+    <div class="pics"><div id="ths"></div><label class="add"><span data-t="add">Add your photo</span><input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="txt" id="cam" data-t="cam" hidden>Use camera</button></div>
     <form id="form" novalidate>
       <label for="said" data-t="label">Tell VIX what you are selling</label>
       <div class="line"><input id="said" maxlength="200" autocomplete="off" enterkeyhint="go"><button type="button" class="mic" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="12" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></svg><span data-t="speak">Speak</span></button><button class="btn" id="go" data-t="go">Make it visible</button></div>
     </form>
     <p class="msg" id="msg" role="status"></p>
-    <div class="out" id="out">
+    <div class="out" id="out" hidden>
       <div class="tabs"><button type="button" id="sw">Kiswahili</button><button type="button" id="en">English</button></div>
       <textarea id="cap" rows="1" aria-label="Your post" spellcheck="false"></textarea>
       <p class="tags" id="tags"></p>
@@ -55,7 +55,7 @@
         <div><dt data-t="best">Best time to post</dt><dd id="when"></dd><dd class="why" id="why"></dd></div>
         <div><dt data-t="reach">Who to reach</dt><dd class="why big" id="aud"></dd></div>
       </dl>
-      <div class="acts"><a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a><button type="button" class="txt" id="copy" data-t="copy">Copy</button><button type="button" class="txt" id="posted" data-t="posted">I posted it</button></div>
+      <div class="acts"><a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a><button type="button" class="txt" id="keep" data-t="save">Save poster</button><button type="button" class="txt" id="copy" data-t="copy">Copy</button><button type="button" class="txt" id="posted" data-t="posted">I posted it</button></div>
     </div>
   </div>
 </section>
@@ -87,6 +87,11 @@
     <p class="msg" id="keymsg" role="status"></p>
     <div class="acts"><button class="btn" type="button" id="keysave">Save and test</button><button class="txt" type="button" id="keydel">Remove key</button><button class="txt" value="close">Close</button></div>
   </form>
+</dialog>
+
+<dialog id="cambox" aria-label="Camera">
+  <video id="video" autoplay playsinline muted></video>
+  <div class="acts"><button class="btn" type="button" id="snap" data-t="snap">Take photo</button><button class="txt" type="button" id="camoff" data-t="close">Close</button></div>
 </dialog>
 
 <script type="module" src="app.js"></script>

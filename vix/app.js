@@ -1,6 +1,9 @@
 import { W, DAYS, SHORT, TIME, ROW, SAMPLES } from "./words.js";
 import { HOURS, N, fresh, tryNext, bestSlot, learn, mean, audience } from "./learn.js";
 import { write, gemini, savedKey } from "./ai.js";
+import { quick, price } from "./offline.js";
+import { paint as poster, save as posterFile } from "./poster.js";
+import { cutOut, warm } from "./cut.js";
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, B = document.body;
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -11,7 +14,7 @@ const okWeek = (w) => Array.isArray(w?.cells) && w.cells.length === N && Number.
 
 const saved = disk.get("vix-week");
 let week = okWeek(saved) ? saved : fresh(), sim = null, slot = bestSlot(week), running = false;
-let ui = disk.get("vix-lang") === "sw" ? "sw" : "en", cap = "sw", i = 0, mine = null, post = null, typed = false;
+let ui = disk.get("vix-lang") === "sw" ? "sw" : "en", cap = "sw", i = 0, mine = null, post = null, typed = false, busy = false;
 const t = (k) => W[ui][k];
 const slotName = (n, l = ui) => ({ d: DAYS[l][Math.floor(n / 7)], t: TIME[l][HOURS[n % 7]] });
 
@@ -36,7 +39,7 @@ function hide() {
   document.querySelector(".say .q").removeAttribute("aria-hidden"); document.querySelector(".say .a").setAttribute("aria-hidden", "true");
 }
 $("reveal").onclick = () => (B.classList.contains("on") ? $("create").scrollIntoView() : show());
-$("logo").onclick = () => { scrollTo(0, 0); hide(); pick(0); };
+$("logo").onclick = () => { if (busy) return; scrollTo(0, 0); hide(); pick(0); };
 const seen = new IntersectionObserver((e) => { if (e[0].isIntersecting) show(); }, { rootMargin: "0px 0px -45% 0px" });
 seen.observe($("create"));
 
@@ -51,23 +54,56 @@ function thumb(src, on, click, label) {
   m.src = src; m.alt = ""; b.append(m); return b;
 }
 const whole = () => (post ? `${post[cap]}\n\n${post.tags.join(" ")}` : "");
-function overlay() {
-  $("seen").textContent = post ? post[cap] : ""; $("seentags").textContent = post ? post.tags.join(" ") : "";
-  $("wa").href = `https://wa.me/?text=${encodeURIComponent(whole())}`;
-}
+const shop = () => $("shop").value.trim() || "VIX";
 function draw() {
-  $("cap").value = post ? post[cap] : ""; $("cap").placeholder = t("empty"); $("cap").lang = cap; $("cap").readOnly = !post;
+  $("out").hidden = !post; B.classList.toggle("made", Boolean(post));
   $("sw").setAttribute("aria-pressed", cap === "sw"); $("en").setAttribute("aria-pressed", cap === "en");
-  $("tags").textContent = post ? post.tags.join(" ") : ""; $("aud").textContent = post ? post[`aud_${ui}`] : "";
   const n = slotName(slot); $("when").textContent = `${n.d}, ${n.t}`;
   $("why").textContent = week.posts ? fill(t("known"), { n: week.posts }) : t("guess");
-  for (const id of ["wa", "copy", "posted"]) { $(id).style.opacity = post ? 1 : 0.4; $(id).style.pointerEvents = post ? "" : "none"; }
-  B.classList.toggle("bare", !post); overlay(); grow();
+  $("flip").hidden = !post || !(view.cut || view.spare); $("flip").textContent = t(view.cut ? "whole" : "cutb");
+  if (!post) return;
+  $("cap").value = post[cap]; $("cap").lang = cap; $("tags").textContent = post.tags.join(" "); $("aud").textContent = post[`aud_${ui}`];
+  $("wa").href = `https://wa.me/?text=${encodeURIComponent(whole())}`; grow();
 }
-function pick(k) {
-  const s = SAMPLES[k]; i = k; mine = null; post = structuredClone(s.r); typed = false;
-  $("shot").src = s.src; $("shot").style.objectPosition = s.pos; $("said").value = s.said[ui]; $("msg").textContent = "";
-  paint(s.ac, s.tint); thumbs(); draw();
+
+/* ---------- the poster ---------- */
+const view = { photo: null, cut: null, box: null, pos: [0.5, 0.3], a: 0, b: 0, word: "Onekana", price: "", shop: "", ac: "", tint: "" };
+let file = null, job = null;
+const pen = $("poster").getContext("2d");
+function render() {
+  const el = $("poster"), d = Math.min(devicePixelRatio || 1, 2), w = Math.round(el.clientWidth * d), h = Math.round(el.clientHeight * d);
+  if (!w || !h) return;
+  if (el.width !== w || el.height !== h) { el.width = w; el.height = h; }
+  poster(pen, w, h, view);
+}
+new ResizeObserver(render).observe($("poster"));
+const play = (key, ms) => new Promise((ok) => {
+  if (calm || document.hidden) { view[key] = 1; render(); ok(); return; }
+  const from = performance.now();
+  const step = (now) => { view[key] = Math.min(1, Math.max(0, (now - from) / ms)); render(); if (view[key] < 1 && !document.hidden) requestAnimationFrame(step); else { view[key] = 1; render(); ok(); } };
+  requestAnimationFrame(step);
+});
+const image = async (src) => { const m = new Image(); m.src = src; await m.decode(); return m; };
+function stage(photo, cut, box, pos, [ac, tint]) { Object.assign(view, { photo, cut, box, pos, ac, tint, a: 0, b: 0, spare: null }); file = null; paint(ac, tint); render(); }
+const keep = {};
+async function sample(k) {
+  const s = SAMPLES[k];
+  keep[k] ??= Promise.all([image(s.src), s.cut ? image(s.cut).catch(() => null) : null]);
+  return keep[k];
+}
+async function pick(k) {
+  if (busy) return;
+  const s = SAMPLES[k]; i = k; mine = null; job = null; post = null; typed = false;
+  $("said").value = s.said[ui]; $("msg").textContent = ""; thumbs(); draw(); paint(s.ac, s.tint);
+  try { const [photo, cut] = await sample(k); if (i === k && !mine && !busy) stage(photo, cut, cut && { x: s.box[0], y: s.box[1], w: s.box[2], h: s.box[3] }, s.pos, [s.ac, s.tint]); } catch { delete keep[k]; }
+}
+function own(src) { // any picture: a file or a camera frame
+  const W0 = src.naturalWidth || src.videoWidth || src.width, H0 = src.naturalHeight || src.videoHeight || src.height, k = Math.min(1, 1500 / Math.max(W0, H0)), c = document.createElement("canvas");
+  c.width = Math.round(W0 * k); c.height = Math.round(H0 * k); c.getContext("2d").drawImage(src, 0, 0, c.width, c.height);
+  mine = c.toDataURL("image/jpeg", 0.5); post = null; $("msg").textContent = ""; $("said").value = ""; typed = true;
+  stage(c, null, null, [0.5, 0.25], colours(c)); thumbs(); draw();
+  const mineNow = mine; job = cutOut(c).then((r) => { if (r && mine === mineNow) Object.assign(view, r); });
+  $("said").focus({ preventScroll: innerWidth <= 900 });
 }
 // Take an accent and a ground from the colours of the photo itself.
 function colours(img) {
@@ -87,34 +123,66 @@ function colours(img) {
   } catch { return ["#21121b", "#f1e6ec"]; }
 }
 $("file").onchange = (e) => {
-  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const f = e.target.files[0]; e.target.value = ""; if (!f || busy) return;
   const url = URL.createObjectURL(f), m = new Image();
-  m.onload = () => { mine = url; post = null; $("shot").src = url; $("shot").style.objectPosition = "50% 22%"; paint(...colours(m)); $("said").value = ""; $("msg").textContent = ""; thumbs(); draw(); $("said").focus({ preventScroll: innerWidth <= 900 }); };
+  m.onload = () => { own(m); URL.revokeObjectURL(url); };
   m.onerror = () => { $("msg").textContent = t("bad"); };
   m.src = url;
 };
-async function small() {
-  const m = new Image(); m.src = $("shot").src; await m.decode();
-  const k = Math.min(1, 900 / Math.max(m.naturalWidth, m.naturalHeight)), c = document.createElement("canvas");
-  c.width = Math.round(m.naturalWidth * k); c.height = Math.round(m.naturalHeight * k); c.getContext("2d").drawImage(m, 0, 0, c.width, c.height);
-  return new Promise((r) => c.toBlob(r, "image/jpeg", 0.82));
-}
-let busy = false;
+const small = () => new Promise((ok) => {
+  const p = view.photo, w = p.naturalWidth || p.width, h = p.naturalHeight || p.height, k = Math.min(1, 900 / Math.max(w, h)), c = document.createElement("canvas");
+  c.width = Math.round(w * k); c.height = Math.round(h * k); c.getContext("2d").drawImage(p, 0, 0, c.width, c.height); c.toBlob(ok, "image/jpeg", 0.82);
+});
+const bigWord = (r) => { const w = [r.word, r.sw.match(/[\p{L}'’]+/u)?.[0]].find((x) => x && /^[\p{L}'’]{3,9}$/u.test(x)) || "Onekana"; return w[0].toUpperCase() + w.slice(1).toLowerCase(); };
+const bake = () => { file = null; posterFile(view).then((blob) => { file = blob && new File([blob], "VIX poster.jpg", { type: "image/jpeg" }); }); };
+const say = (k) => { $("msg").textContent = t(k); };
 $("form").onsubmit = async (e) => {
-  e.preventDefault(); if (busy) return;
+  e.preventDefault(); if (busy || !view.photo) return;
   const said = $("said").value.trim(); if (!said) { $("msg").textContent = t("need"); $("said").focus(); return; }
-  busy = true; $("msg").textContent = ""; $("go").disabled = true; $("think").textContent = t("look"); B.classList.add("busy");
-  const later = setTimeout(() => { $("think").textContent = t("writing"); }, 1900);
+  busy = true; $("said").blur(); $("go").disabled = true; say(job ? "cutting" : "look"); B.classList.add("busy"); Object.assign(view, { a: 0, b: 0 }); render();
   if (innerWidth <= 900) $("live").scrollIntoView();
-  const [got] = await Promise.allSettled([small().catch(() => null).then((p) => write(said, p)), wait(calm ? 0 : 1500)]);
-  clearTimeout(later);
-  if (got.status === "fulfilled") { post = got.value; cap = "sw"; }
-  else if (!mine && !typed) { post = structuredClone(SAMPLES[i].r); $("msg").textContent = t("saved"); }
-  else $("msg").textContent = t("off");
-  busy = false; $("go").disabled = false; B.classList.remove("busy"); draw();
+  const asked = small().catch(() => null).then((p) => write(said, p, shop()));
+  asked.catch(() => {});
+  if (job) await Promise.race([job, wait(30000)]); // the cut-out
+  await wait(calm ? 0 : 250); await play("a", 1000); say("writing");
+  const [got] = await Promise.allSettled([asked, wait(calm ? 0 : 700)]);
+  let note = "";
+  if (got.status === "fulfilled") post = got.value;
+  else if (!mine && !typed) { post = structuredClone(SAMPLES[i].r); note = t("saved"); }
+  else { post = quick(said, shop()); note = t("off"); }
+  cap = "sw"; Object.assign(view, { word: bigWord(post), price: price(said), shop: shop(), b: 0 });
+  B.classList.add("drawing"); await play("b", 1900);
+  B.classList.remove("busy", "drawing"); busy = false; $("go").disabled = false; $("msg").textContent = note; draw();
+  bake();
 };
+$("flip").onclick = () => { // if the cut-out missed something, show the whole photo instead
+  if (busy) return; const c = view.cut; view.cut = c ? null : view.spare; view.spare = c; view.b = 0; draw(); play("b", 1500); bake();
+};
+$("shop").oninput = () => { view.shop = shop(); disk.set("vix-shop", shop()); if (post) { render(); bake(); } };
+$("shop").onkeydown = (e) => { if (e.key === "Enter") $("shop").blur(); };
+$("keep").onclick = () => {
+  if (!file) return;
+  const a = document.createElement("a"), url = URL.createObjectURL(file); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
+};
+// On a phone, send the poster and the words together. On a laptop, open WhatsApp with the words.
+$("wa").onclick = (e) => {
+  if (!file || !matchMedia("(pointer:coarse)").matches || !navigator.canShare?.({ files: [file] })) return;
+  e.preventDefault(); navigator.share({ files: [file], text: whole() }).catch(() => {});
+};
+
+/* ---------- camera ---------- */
+let stream = null;
+const camOff = () => { stream?.getTracks().forEach((x) => x.stop()); stream = null; if ($("cambox").open) $("cambox").close(); };
+$("keep").hidden = Boolean(globalThis.claude);
+$("cam").hidden = !navigator.mediaDevices?.getUserMedia || matchMedia("(pointer:coarse)").matches || Boolean(globalThis.claude);
+$("cam").onclick = async () => {
+  if (busy) return;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } } }); $("video").srcObject = stream; $("cambox").showModal(); warm(); } catch { $("msg").textContent = t("camno"); }
+};
+$("snap").onclick = () => { if ($("video").videoWidth) { own($("video")); camOff(); } };
+$("camoff").onclick = camOff; $("cambox").onclose = camOff;
 $("said").oninput = () => { typed = true; };
-$("cap").oninput = () => { if (post) { post[cap] = $("cap").value; overlay(); grow(); } };
+$("cap").oninput = () => { if (post) { post[cap] = $("cap").value; $("wa").href = `https://wa.me/?text=${encodeURIComponent(whole())}`; grow(); } };
 $("sw").onclick = () => { cap = "sw"; draw(); };
 $("en").onclick = () => { cap = "en"; draw(); };
 $("copy").onclick = async () => { try { await navigator.clipboard.writeText(whole()); $("copy").textContent = t("copied"); } catch { $("cap").select(); } setTimeout(() => { $("copy").textContent = t("copy"); }, 1600); };
@@ -194,7 +262,10 @@ $("keyform").onsubmit = () => { $("setup").close(); };
 $("setup").onclose = () => { if (location.hash === "#setup") location.hash = ""; };
 addEventListener("hashchange", setup);
 
+if (typeof disk.get("vix-shop") === "string") $("shop").value = disk.get("vix-shop");
 pick(0); words(); setup();
+// On a laptop, get the cut-out tool ready early. On a phone, wait until it is needed, to save data.
+if (!matchMedia("(pointer:coarse)").matches && !navigator.connection?.saveData) setTimeout(() => { warm(); SAMPLES.forEach((_, k) => sample(k).catch(() => {})); }, 4000);
 addEventListener("resize", grow);
-document.fonts?.ready.then(grow);
+document.fonts?.load("900 100px Mona").then(() => { grow(); render(); });
 if ("serviceWorker" in navigator && location.protocol === "https:" && !globalThis.claude) navigator.serviceWorker.register("sw.js").catch(() => {});
