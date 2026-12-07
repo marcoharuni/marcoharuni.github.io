@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIX Make It Visible</title>
+<meta name="description" content="One photo. One sentence. A post in Kiswahili and English, with the right time to share it.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:title" content="VIX makes African brands visible">
+<meta property="og:description" content="One photo. One sentence. A post in Kiswahili and English, with the right time to share it.">
+<meta property="og:image" content="https://marcoharuni.github.io/vix/assets/og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="manifest" href="site.webmanifest">
+<link rel="preload" href="assets/mona.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/hero.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="bar">
+  <button class="logo" id="logo" aria-label="VIX, start again">VIX</button>
+  <button class="plain" id="lang">Kiswahili</button>
+</header>
+
+<section class="hero" id="top">
+  <h1 class="say"><span class="q">What if the next big African brand is</span><span class="a" aria-hidden="true">VIX makes African brands</span></h1>
+  <div class="word" id="word" role="img" aria-label="invisible?"><span class="in">in</span><span class="vi">vi</span><span>s</span><span class="mi">i</span><img src="assets/hero.webp" alt="" width="1001" height="1500"><span>ble</span><span class="in">?</span></div>
+  <button class="btn" id="reveal" data-t="reveal">Make it visible</button>
+</section>
+
+<main>
+<section class="create" id="create">
+  <div class="live" id="live">
+    <img id="shot" src="assets/maroon.jpg" alt="Your product, as customers will see it">
+    <div class="who"><b>Afrique Clothing</b></div>
+    <div class="seen"><p id="seen"></p><p id="seentags"></p></div>
+    <div class="think" id="think" role="status"></div>
+  </div>
+  <div class="work">
+    <h2 data-t="h">One photo. One sentence.</h2>
+    <div class="pics"><div id="ths"></div><label class="add"><span data-t="add">Add your photo</span><input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label></div>
+    <form id="form" novalidate>
+      <label for="said" data-t="label">Tell VIX what you are selling</label>
+      <div class="line"><input id="said" maxlength="200" autocomplete="off" enterkeyhint="go"><button type="button" class="mic" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="12" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></svg><span data-t="speak">Speak</span></button><button class="btn" id="go" data-t="go">Make it visible</button></div>
+    </form>
+    <p class="msg" id="msg" role="status"></p>
+    <div class="out" id="out">
+      <div class="tabs"><button type="button" id="sw">Kiswahili</button><button type="button" id="en">English</button></div>
+      <textarea id="cap" rows="1" aria-label="Your post" spellcheck="false"></textarea>
+      <p class="tags" id="tags"></p>
+      <dl>
+        <div><dt data-t="best">Best time to post</dt><dd id="when"></dd><dd class="why" id="why"></dd></div>
+        <div><dt data-t="reach">Who to reach</dt><dd class="why big" id="aud"></dd></div>
+      </dl>
+      <div class="acts"><a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a><button type="button" class="txt" id="copy" data-t="copy">Copy</button><button type="button" class="txt" id="posted" data-t="posted">I posted it</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="learn" id="learn">
+  <div class="tell">
+    <h2 data-t="lh">It learns when your customers are watching.</h2>
+    <p class="lead" id="lead"></p>
+    <div id="ask"><p class="q2" id="q2"></p><div class="three"><button type="button" data-r="0" data-t="low">Quiet</button><button type="button" data-r="0.5" data-t="ok">Okay</button><button type="button" data-r="1" data-t="great">Great</button></div></div>
+    <p class="note" id="simn" hidden></p>
+    <button class="btn light" id="sim" data-t="sim">Watch it learn from 100 posts</button>
+    <details><summary data-t="how">How it works</summary><p data-t="howp"></p></details>
+  </div>
+  <div class="grid" id="grid"></div>
+</section>
+</main>
+
+<footer class="end">
+  <div class="proof"><h2 data-t="ph2">Tested with Afrique Clothing</h2><p><b>10</b><span data-t="p1">captions tested</span></p><p><b>100</b><span data-t="p2">minutes saved</span></p><p><b>4/5</b><span data-t="p3">from the founder</span></p></div>
+  <div class="price"><p><b>TZS 20,000</b><span data-t="t1">10 posts, pay as you go</span></p><p><b>TZS 50,000</b><span data-t="t2">a month, up to 60 posts</span></p></div>
+  <small data-t="foot"></small>
+</footer>
+
+<dialog id="setup" aria-labelledby="sth">
+  <form method="dialog" id="keyform">
+    <h2 id="sth">Connect Gemini</h2>
+    <p>Paste a Gemini API key. It stays in this browser and goes only to Google. Remove it after the event.</p>
+    <input id="key" type="password" autocomplete="off" aria-label="Gemini API key">
+    <p class="msg" id="keymsg" role="status"></p>
+    <div class="acts"><button class="btn" type="button" id="keysave">Save and test</button><button class="txt" type="button" id="keydel">Remove key</button><button class="txt" value="close">Close</button></div>
+  </form>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

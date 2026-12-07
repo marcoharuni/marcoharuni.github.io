@@ -1,0 +1,1 @@
+{ "name": "VIX", "short_name": "VIX", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#ffcfe4", "icons": [{ "src": "assets/icon.png", "sizes": "512x512", "type": "image/png" }] }
