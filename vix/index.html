@@ -27,8 +27,10 @@
 </header>
 
 <section class="hero" id="top">
+  <div class="flood"></div>
   <h1 class="say"><span class="q">What if the next big African brand is</span><span class="a" aria-hidden="true">VIX makes African brands</span></h1>
   <div class="word" id="word" role="img" aria-label="invisible?"><span class="in">in</span><span class="vi">vi</span><span>s</span><span class="mi">i</span><img src="assets/hero.webp" alt="" width="1001" height="1500"><span>ble</span><span class="in">?</span></div>
+  <div class="lens" id="lens" aria-hidden="true"></div><i class="rim" id="rim"></i>
   <button class="btn" id="reveal" data-t="reveal">Make it visible</button>
 </section>
 
@@ -48,14 +50,14 @@
     </form>
     <p class="msg" id="msg" role="status"></p>
     <div class="out" id="out" hidden>
-      <div class="tabs"><button type="button" id="sw">Kiswahili</button><button type="button" id="en">English</button></div>
+      <div class="tabs"><button type="button" id="sw">Kiswahili</button><button type="button" id="en">English</button><button type="button" class="txt" id="copy" data-t="copy">Copy</button></div>
       <textarea id="cap" rows="1" aria-label="Your post" spellcheck="false"></textarea>
       <p class="tags" id="tags"></p>
       <dl>
         <div><dt data-t="best">Best time to post</dt><dd id="when"></dd><dd class="why" id="why"></dd></div>
         <div><dt data-t="reach">Who to reach</dt><dd class="why big" id="aud"></dd></div>
       </dl>
-      <div class="acts"><a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a><button type="button" class="txt" id="keep" data-t="save">Save poster</button><button type="button" class="txt" id="copy" data-t="copy">Copy</button><button type="button" class="txt" id="posted" data-t="posted">I posted it</button></div>
+      <div class="acts"><a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a><button type="button" class="txt" id="keep" data-t="save">Save poster</button><button type="button" class="txt" id="reel" data-t="reel">Save video</button><button type="button" class="txt" id="posted" data-t="posted">I posted it</button></div>
     </div>
   </div>
 </section>
@@ -69,7 +71,7 @@
     <button class="btn light" id="sim" data-t="sim">Watch it learn from 100 posts</button>
     <details><summary data-t="how">How it works</summary><p data-t="howp"></p></details>
   </div>
-  <div class="grid" id="grid"></div>
+  <canvas class="city" id="city" role="img"></canvas>
 </section>
 </main>
 

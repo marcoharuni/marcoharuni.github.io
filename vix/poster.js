@@ -25,7 +25,8 @@ function rows(c, W, top, bottom, v, t, { size, pitch, cap }) {
   c.textBaseline = "alphabetic"; c.lineJoin = "round"; c.fillStyle = c.strokeStyle = v.ac; c.lineWidth = Math.max(1, W / 430);
   for (let r = 0; r < n; r++) {
     const y = top + cap + r * pitch, x = W * 0.032, on = soft(span(t, 0.28 + r * 0.07, 0.62 + r * 0.07));
-    c.globalAlpha = 0.5; c.strokeText(v.word, x, y); c.globalAlpha = 1;
+    const step = c.measureText(v.word).width + size * 0.22, slide = r > (v.cut ? 1 : 0) ? ((v.t || 0) * W * 0.045) % step : 0; // transparent lines glide
+    c.globalAlpha = 0.5; for (let q = x - step + (r % 2 ? slide : step - slide); q < W; q += step) c.strokeText(v.word, q, y); c.globalAlpha = 1;
     if (r > (v.cut ? 1 : 0) || !on) continue; // the first lines become solid, the rest stay transparent
     c.save(); c.beginPath(); c.rect(0, y + size * 0.26 - on * size * 1.1, W, size * 1.1); c.clip(); c.fillText(v.word, x, y); c.restore();
   }
@@ -76,4 +77,20 @@ export function save(v) {
   const el = document.createElement("canvas"); el.width = 1080; el.height = 1350;
   paint(el.getContext("2d"), 1080, 1350, { ...v, a: 1, b: 1, sign: true });
   return new Promise((ok) => el.toBlob(ok, "image/jpeg", 0.92));
+}
+
+// Six seconds of the same poster, moving, for WhatsApp Status and Instagram.
+const KINDS = ["video/mp4;codecs=avc1.640028", "video/mp4;codecs=avc1.42E028", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+export const filmKind = () => (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream ? "" : KINDS.find((k) => MediaRecorder.isTypeSupported(k)) || "");
+export async function film(v, ticking) {
+  const kind = filmKind(), el = document.createElement("canvas"), c = el.getContext("2d"), long = 6.2; el.width = 1080; el.height = 1350;
+  const shot = (t) => paint(c, 1080, 1350, { ...v, t, sign: t > 1.3, a: span(t, 0.5, 1.3), b: span(t, 1.3, 3.2) });
+  shot(0);
+  const rec = new MediaRecorder(el.captureStream(30), { mimeType: kind, videoBitsPerSecond: 7e6 }), parts = [];
+  rec.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+  const ended = new Promise((ok, no) => { rec.onstop = ok; rec.onerror = no; });
+  rec.start(500); const from = performance.now();
+  await new Promise((ok) => { const go = () => { const t = (performance.now() - from) / 1000; shot(Math.min(t, long)); ticking(Math.max(0, Math.ceil(long - t))); if (t < long) requestAnimationFrame(go); else ok(); }; go(); });
+  rec.stop(); await ended;
+  const mp4 = kind.includes("mp4"); return new File(parts, mp4 ? "VIX video.mp4" : "VIX video.webm", { type: mp4 ? "video/mp4" : "video/webm" });
 }
