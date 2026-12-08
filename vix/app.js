@@ -4,7 +4,7 @@ import { write, gemini, savedKey } from "./ai.js";
 import { quick, price } from "./offline.js";
 import { paint as poster, save as posterFile, film, filmKind } from "./poster.js";
 import { cutOut, warm } from "./cut.js";
-import { skyline } from "./skyline.js";
+import { heatmap } from "./grid.js";
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, B = document.body;
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -19,48 +19,13 @@ let ui = disk.get("vix-lang") === "sw" ? "sw" : "en", cap = "sw", i = 0, mine = 
 const t = (k) => W[ui][k];
 const slotName = (n, l = ui) => ({ d: DAYS[l][Math.floor(n / 7)], t: TIME[l][HOURS[n % 7]] });
 
-/* ---------- colour and the opening ---------- */
-const VIX = ["#7d0f43", "#ffcfe4"]; // VIX keeps its own colours. A seller's colours appear only on that seller's poster.
-function paint() {
-  if (!B.classList.contains("on")) return;
-  root.style.setProperty("--ac", VIX[0]); root.style.setProperty("--tint", VIX[1]);
-  document.querySelector('meta[name="theme-color"]').content = VIX[1];
-}
-function show() {
-  if (B.classList.contains("on")) return;
-  B.classList.add("on"); paint();
-  $("word").setAttribute("aria-label", "visible");
-  document.querySelector(".say .q").setAttribute("aria-hidden", "true"); document.querySelector(".say .a").removeAttribute("aria-hidden");
-  $("reveal").textContent = t("start");
-}
-function hide() {
-  B.classList.remove("on"); root.style.removeProperty("--ac"); root.style.removeProperty("--tint");
-  $("word").setAttribute("aria-label", "invisible?"); $("reveal").textContent = t("reveal");
-  document.querySelector(".say .q").removeAttribute("aria-hidden"); document.querySelector(".say .a").setAttribute("aria-hidden", "true");
-}
-$("reveal").onclick = () => (B.classList.contains("on") ? $("create").scrollIntoView() : show());
-$("logo").onclick = () => { if (busy) return; scrollTo(0, 0); hide(); pick(0); };
-const seen = new IntersectionObserver((e) => { if (e[0].isIntersecting) show(); }, { rootMargin: "0px 0px -45% 0px" });
-seen.observe($("create"));
-
-// The opening: a glass lens wanders over the invisible brand and follows the pointer.
-{
-  const hero = $("top"), box = document.createElement("div"), line = document.createElement("div"), word = $("word").cloneNode(true);
-  for (const a of ["id", "role", "aria-label"]) word.removeAttribute(a);
-  line.className = "say"; line.append(document.querySelector(".say .a").cloneNode(true)); box.append(line, word); $("lens").append(box);
-  let x = 0.78, y = 0.5, tx = x, ty = y, last = -9999, seenNow = false, going = false;
-  hero.addEventListener("pointermove", (e) => { if (e.pointerType === "touch" && B.classList.contains("on")) return; const r = hero.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height; last = performance.now(); }, { passive: true });
-  const put = () => { hero.style.setProperty("--x", `${(x * hero.clientWidth).toFixed(1)}px`); hero.style.setProperty("--y", `${(y * hero.clientHeight).toFixed(1)}px`); };
-  const loop = (now) => {
-    const on = B.classList.contains("on");
-    if (now - last > 2600) { tx = 0.5 + 0.36 * Math.cos(now / 2300); ty = 0.56 + 0.12 * Math.sin(now / 1500); }
-    x += (tx - x) * 0.07; y += (ty - y) * 0.07;
-    if (!on) put();
-    hero.style.setProperty("--px", on ? (x - 0.5).toFixed(4) : 0); hero.style.setProperty("--py", on ? (y - 0.5).toFixed(4) : 0);
-    if (seenNow) requestAnimationFrame(loop); else going = false;
-  };
-  new IntersectionObserver(([e]) => { seenNow = e.isIntersecting; if (seenNow && !going && !calm) { going = true; requestAnimationFrame(loop); } }).observe(hero);
-  put();
+/* ---------- the opening ---------- */
+$("reveal").onclick = () => $("create").scrollIntoView();
+$("logo").onclick = () => { if (busy) return; scrollTo(0, 0); pick(0); };
+function demo() {
+  const r = SAMPLES[0].r, n = slotName(bestSlot(fresh()));
+  $("dcap").textContent = r.sw; $("dtags").textContent = r.tags.join(" ");
+  $("dwhen").textContent = `${n.d}, ${n.t}`; $("daud").textContent = r[`aud_${ui}`];
 }
 
 /* ---------- create ---------- */
@@ -234,7 +199,7 @@ $("mic").onclick = () => {
 };
 
 /* ---------- learn ---------- */
-const city = skyline($("city"), calm);
+const city = heatmap($("city"), calm);
 function table() {
   const s = sim || week, top = bestSlot(s), n = slotName(top);
   city.names(SHORT[ui], HOURS.map((h) => ROW[ui][h])); city.show(s, top, `${n.d}, ${n.t}`);
@@ -271,7 +236,7 @@ $("sim").onclick = async () => {
 function words() {
   root.lang = ui; $("lang").textContent = t("other");
   document.querySelectorAll("[data-t]").forEach((n) => { n.textContent = t(n.dataset.t); });
-  $("reveal").textContent = t(B.classList.contains("on") ? "start" : "reveal"); $("said").placeholder = t("ph");
+  $("said").placeholder = t("ph"); demo();
   if (!mine && !typed) $("said").value = SAMPLES[i].said[ui];
   table(); draw();
 }
