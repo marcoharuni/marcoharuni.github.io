@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VIX Make It Visible</title>
 <meta name="description" content="One photo. One sentence. A post in Kiswahili and English, with the right time to share it.">
-<meta name="theme-color" content="#fbfaf9">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="VIX makes African brands visible">
 <meta property="og:description" content="One photo. One sentence. A post in Kiswahili and English, with the right time to share it.">
 <meta property="og:image" content="https://marcoharuni.github.io/vix/assets/og.jpg">
@@ -15,89 +15,115 @@
 <link rel="apple-touch-icon" href="assets/icon.png">
 <link rel="manifest" href="site.webmanifest">
 <link rel="preload" href="assets/mona.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/maroon.jpg" as="image">
+<link rel="preload" href="assets/maroon-cut.webp" as="image">
 <link rel="modulepreload" href="app.js">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="bar">
-  <div class="wrap bar-in">
+  <div class="wrap">
     <button class="logo" id="logo" aria-label="VIX, start again">VIX</button>
-    <nav class="links">
+    <nav>
       <a href="#learn" data-t="navl">How it learns</a>
       <a href="#pricing" data-t="navp">Pricing</a>
     </nav>
-    <div class="bar-end">
-      <button class="plain" id="lang">Kiswahili</button>
-      <a class="btn sm" href="#create" data-t="start">Create a post</a>
-    </div>
+    <button class="lang" id="lang">Kiswahili</button>
   </div>
 </header>
 
-<section class="hero" id="top">
-  <div class="wrap hero-in">
-    <div class="pitch">
-      <p class="eyebrow" data-t="eyebrow">Social posts for African sellers</p>
-      <h1 data-t="title">Make your brand visible.</h1>
-      <p class="sub" data-t="sub">One photo and one sentence become a ready post in Kiswahili and English, with hashtags and the best time to share it.</p>
-      <div class="cta">
-        <button class="btn" id="reveal" data-t="start">Create a post</button>
-        <a class="ghost" href="#learn" data-t="see">See how it learns</a>
-      </div>
-    </div>
-    <article class="demo" aria-label="Example post">
-      <header><span class="dot">A</span><b>Afrique Clothing</b><span class="chip">Kiswahili</span></header>
-      <p class="demo-cap" id="dcap" lang="sw"></p>
-      <p class="demo-tags" id="dtags"></p>
-      <dl>
-        <div><dt data-t="best">Best time to post</dt><dd id="dwhen"></dd></div>
-        <div><dt data-t="reach">Who to reach</dt><dd id="daud"></dd></div>
-      </dl>
-    </article>
-  </div>
-</section>
-
 <main>
-<section class="create" id="create">
+<section class="make" id="create">
+  <div class="mesh" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="panel">
-      <div class="live" id="live">
+    <h1><span data-t="title1">One photo in.</span> <span data-t="title2">A ready post out.</span></h1>
+    <p class="sub" data-t="sub">In Kiswahili and English, with the best time to share it.</p>
+
+    <form class="composer" id="form" novalidate>
+      <label class="shot"><img id="shot" src="assets/maroon.jpg" alt=""><span class="sr" data-t="add">Add your photo</span><input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label>
+      <label class="sr" for="said" data-t="label">Tell VIX what you are selling</label>
+      <input class="said" id="said" maxlength="200" autocomplete="off" enterkeyhint="go">
+      <button type="button" class="mic" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11.5a7 7 0 0 0 14 0M12 18.5V22"/></svg><span class="sr" data-t="speak">Speak</span></button>
+      <button class="btn go" id="go" data-t="go">Make my post</button>
+    </form>
+
+    <div class="pics">
+      <div class="ths" id="ths"></div>
+      <label class="pill" for="file" data-t="add">Add your photo</label>
+      <button type="button" class="pill" id="cam" data-t="cam" hidden>Use camera</button>
+      <label class="pill shop"><span data-t="shopl">Shop</span><input id="shop" maxlength="26" value="Afrique Clothing" spellcheck="false" autocomplete="off"></label>
+    </div>
+    <p class="msg" id="msg" role="status"></p>
+
+    <div class="tiles waiting" id="tiles">
+      <div class="tile photo"><img id="photo" src="assets/maroon.jpg" alt=""><span class="tag" data-t="yphoto">Your photo</span></div>
+
+      <div class="tile live" id="live">
+        <p class="soon" data-t="soonp">Your poster appears here</p>
         <canvas id="poster" role="img" aria-label="Your poster"></canvas>
-        <input class="shop" id="shop" maxlength="26" value="Afrique Clothing" aria-label="Your shop name" spellcheck="false" autocomplete="off">
-        <button class="flip" id="flip" type="button" hidden></button>
+        <button class="tag flip" id="flip" type="button" hidden></button>
       </div>
-      <div class="work">
-        <h2 data-t="h">One photo. One sentence.</h2>
-        <div class="pics"><div id="ths"></div><label class="add"><span data-t="add">Add your photo</span><input type="file" id="file" accept="image/jpeg,image/png,image/webp"></label><button type="button" class="txt" id="cam" data-t="cam" hidden>Use camera</button></div>
-        <form id="form" novalidate>
-          <label for="said" data-t="label">Tell VIX what you are selling</label>
-          <div class="line"><input id="said" maxlength="200" autocomplete="off" enterkeyhint="go"><button type="button" class="mic" id="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.500" width="6" height="12" rx="3"/><path d="M5 11.500a7 7 0 0 0 14 0M12 18.500V22"/></svg><span data-t="speak">Speak</span></button></div>
-          <button class="btn wide" id="go" data-t="go">Make it visible</button>
-        </form>
-        <p class="msg" id="msg" role="status"></p>
-        <div class="out" id="out" hidden>
+
+      <div class="tile words">
+        <p class="soon" data-t="soonw">Your post appears here</p>
+        <div class="bones" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="out" id="out">
           <div class="tabs"><button type="button" id="sw">Kiswahili</button><button type="button" id="en">English</button><button type="button" class="txt" id="copy" data-t="copy">Copy</button></div>
           <textarea id="cap" rows="1" aria-label="Your post" spellcheck="false"></textarea>
           <p class="tags" id="tags"></p>
-          <dl>
-            <div><dt data-t="best">Best time to post</dt><dd id="when"></dd><dd class="why" id="why"></dd></div>
-            <div><dt data-t="reach">Who to reach</dt><dd class="why big" id="aud"></dd></div>
-          </dl>
-          <div class="acts"><a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a><button type="button" class="txt" id="keep" data-t="save">Save poster</button><button type="button" class="txt" id="reel" data-t="reel">Save video</button><button type="button" class="txt" id="posted" data-t="posted">I posted it</button></div>
+          <div class="acts">
+            <a class="btn wa" id="wa" target="_blank" rel="noopener" data-t="wa">Share on WhatsApp</a>
+            <button type="button" class="btn quiet" id="keep" data-t="save">Save poster</button>
+            <button type="button" class="btn quiet" id="reel" data-t="reel">Save video</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tile time">
+        <p class="soon" data-t="soont">Your best time appears here</p>
+        <div class="bones" aria-hidden="true"><i></i><i></i></div>
+        <div class="out">
+          <p class="lbl" data-t="best">Best time to post</p>
+          <p class="when" id="when"></p>
+          <p class="why" id="why"></p>
+          <div class="mini" id="mini" aria-hidden="true"></div>
+          <p class="lbl" data-t="reach">Who to reach</p>
+          <p class="aud" id="aud"></p>
+          <button type="button" class="btn quiet" id="posted" data-t="posted">I posted it</button>
         </div>
       </div>
     </div>
   </div>
 </section>
 
+<section class="inside">
+  <div class="wrap two">
+    <article class="sees">
+      <h2 data-t="seesh">It sees the product.</h2>
+      <p data-t="seesp"></p>
+      <div class="split" id="split">
+        <img id="before" src="assets/maroon.jpg" alt="" loading="lazy">
+        <div class="after"><img id="after" src="assets/maroon-cut.webp" alt="" loading="lazy"></div>
+        <input type="range" id="slide" min="0" max="100" value="50" aria-label="Compare the photo before and after">
+      </div>
+    </article>
+    <article class="writes">
+      <h2 data-t="writesh">It writes in Kiswahili.</h2>
+      <p data-t="writesp"></p>
+      <blockquote id="quote" lang="sw"></blockquote>
+    </article>
+  </div>
+</section>
+
 <section class="learn" id="learn">
-  <div class="wrap learn-in">
+  <div class="wrap two">
     <div class="tell">
       <h2 data-t="lh">It learns when your customers are watching.</h2>
       <p class="lead" id="lead"></p>
-      <div id="ask"><p class="q2" id="q2"></p><div class="three"><button type="button" data-r="0" data-t="low">Quiet</button><button type="button" data-r="0.5" data-t="ok">Okay</button><button type="button" data-r="1" data-t="great">Great</button></div></div>
-      <p class="note" id="simn" hidden></p>
+      <div id="ask"><p class="q2" id="q2"></p><div class="three"><button type="button" class="btn quiet" data-r="0" data-t="low">Quiet</button><button type="button" class="btn quiet" data-r="0.5" data-t="ok">Okay</button><button type="button" class="btn quiet" data-r="1" data-t="great">Great</button></div></div>
       <button class="btn" id="sim" data-t="sim">Watch it learn from 100 posts</button>
+      <p class="note" id="simn" hidden></p>
       <details><summary data-t="how">How it works</summary><p data-t="howp"></p></details>
     </div>
     <div class="board">
@@ -107,28 +133,43 @@
   </div>
 </section>
 
-<section class="end" id="pricing">
+<section class="proof">
   <div class="wrap">
-    <div class="proof">
-      <h2 data-t="ph2">Tested with Afrique Clothing</h2>
-      <div class="stats"><p><b>10</b><span data-t="p1">captions tested</span></p><p><b>100</b><span data-t="p2">minutes saved</span></p><p><b>4/5</b><span data-t="p3">from the founder</span></p></div>
+    <h2 data-t="ph2">Tested with Afrique Clothing</h2>
+    <div class="stats">
+      <p><b>10</b><span data-t="p1">captions tested</span></p>
+      <p><b>100</b><span data-t="p2">minutes saved</span></p>
+      <p><b>4/5</b><span data-t="p3">from the founder</span></p>
     </div>
-    <div class="price">
+    <div class="wall" id="wall"></div>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="wrap">
+    <h2 data-t="navp">Pricing</h2>
+    <div class="plans">
       <p class="plan"><b>TZS 20,000</b><span data-t="t1">10 posts, pay as you go</span></p>
       <p class="plan main"><b>TZS 50,000</b><span data-t="t2">a month, up to 60 posts</span></p>
     </div>
   </div>
 </section>
+
+<section class="close">
+  <div class="mesh" aria-hidden="true"></div>
+  <div class="wrap">
+    <h2 data-t="endh">Make your brand visible.</h2>
+    <a class="btn" href="#create" data-t="go">Make my post</a>
+  </div>
+</section>
 </main>
 
-<footer class="foot">
-  <div class="wrap foot-in"><b>VIX</b><small data-t="foot"></small></div>
-</footer>
+<footer class="foot"><div class="wrap"><b>VIX</b><small data-t="foot"></small></div></footer>
 
 <dialog id="setup" aria-labelledby="sth">
   <form method="dialog" id="keyform">
     <h2 id="sth">Connect Gemini</h2>
-    <p>Paste a Gemini API key. It stays in this browser and goes only to Google. Remove it after the event.</p>
+    <p>Paste a Gemini API key. It stays in this browser and goes only to Google.</p>
     <input id="key" type="password" autocomplete="off" aria-label="Gemini API key">
     <p class="msg" id="keymsg" role="status"></p>
     <div class="acts"><button class="btn" type="button" id="keysave">Save and test</button><button class="txt" type="button" id="keydel">Remove key</button><button class="txt" value="close">Close</button></div>
